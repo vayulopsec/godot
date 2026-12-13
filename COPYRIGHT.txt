@@ -551,6 +551,13 @@ Comment: OpenXR Loader
 Copyright: 2020-2026, The Khronos Group Inc.
 License: Apache-2.0
 
+Files: thirdparty/opus/*
+Comment: Opus audio codec
+Copyright: 2001-2023, Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin,
+ Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding,
+ Erik de Castro Lopo, Mozilla, Amazon
+License: BSD-3-clause
+
 Files: thirdparty/pcre2/*
 Comment: PCRE2
 Copyright: 1997-2007, University of Cambridge
@@ -567,6 +574,15 @@ Files: thirdparty/recastnavigation/*
 Comment: Recast
 Copyright: 2009, Mikko Mononen
 License: Zlib
+
+Files: thirdparty/rnnoise/*
+Comment: RNNoise noise suppression
+Copyright: 2007-2017, 2024, Jean-Marc Valin
+ 2023, Amazon
+ 2017, Mozilla
+ 2005-2017, Xiph.Org Foundation
+ 2003-2004, Mark Borgerding
+License: BSD-3-clause
 
 Files: thirdparty/rvo2/*
 Comment: RVO2

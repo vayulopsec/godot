@@ -994,6 +994,27 @@ Patches:
 - `0001-remove-try-catch.patch` ([GH-123123](https://github.com/godotengine/godot/pull/123123))
 
 
+## opus
+
+- Upstream: https://github.com/xiph/opus
+- Version: 1.5.2 (2024)
+- License: BSD-3-Clause
+
+Files extracted from the `opus-1.5.2.tar.gz` release archive:
+
+- `.c` and `.h` files in `include/`, `celt/`, `silk/`, and `src/`, excluding
+  tests, command-line tools, fixed-point source directories, and
+  architecture-specific subdirectories
+- `celt_sources.mk`, `silk_sources.mk`, `opus_sources.mk`
+- `AUTHORS` and `COPYING`
+
+The `voip` module builds the portable floating-point implementation, without
+the optional DRED, deep PLC, or OSCE neural models. No upstream files are modified.
+
+Release archive SHA-256:
+`65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1`.
+
+
 ## pcre2
 
 - Upstream: https://github.com/PCRE2Project/pcre2
@@ -1034,6 +1055,35 @@ Files extracted from upstream source:
 - `re-spirv.cpp`
 - `re-spirv.h`
 - `LICENSE`
+
+
+## rnnoise
+
+- Upstream: https://github.com/xiph/rnnoise
+- Version: 0.2, default model `0b50c45` (2024)
+- License: BSD-3-Clause
+
+Files extracted from upstream source:
+
+- Top-level `.c` and `.h` files in `src/` and `include/`, excluding
+  `dump_features.c`, `dump_rnnoise_tables.c`, and `write_weights.c`
+- `src/x86/x86_arch_macros.h`
+- `AUTHORS`, `COPYING`, and `model_version`
+- `src/rnnoise_data.c` and `src/rnnoise_data.h` from the upstream
+  [model archive](https://media.xiph.org/rnnoise/models/rnnoise_data-0b50c45.tar.gz)
+
+The default model is compiled into the `voip` module, so no model download or
+external DLL is needed at runtime.
+
+Patches:
+
+- `0001-portable-vector-helpers.patch`: use RNNoise's own memory helpers in
+  the scalar and NEON paths, which reference a missing Opus-private header upstream.
+
+Source archive SHA-256 (GitHub tag `v0.2`):
+`e4a17eb1493b7551f9f7781d2acc67b8847d6ed7c4b64db0fd62c017021ae1ec`.
+Model archive SHA-256:
+`4ac81c5c0884ec4bd5907026aaae16209b7b76cd9d7f71af582094a2f98f4b43`.
 
 
 ## rvo2
