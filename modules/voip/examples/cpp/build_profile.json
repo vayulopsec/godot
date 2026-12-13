@@ -1,0 +1,12 @@
+{
+  "enabled_classes": [
+    "AudioOpusDecoder",
+    "AudioOpusEncoder",
+    "AudioRNNoise",
+    "Engine",
+    "FileAccess",
+    "Node",
+    "OS",
+    "SceneTree"
+  ]
+}

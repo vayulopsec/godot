@@ -1,0 +1,17 @@
+[configuration]
+
+entry_symbol = "voip_bindings_test_init"
+compatibility_minimum = "4.9"
+
+[libraries]
+
+windows.debug.x86_64 = "res://bin/libvoip_bindings_test.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://bin/libvoip_bindings_test.windows.template_release.x86_64.dll"
+windows.debug.arm64 = "res://bin/libvoip_bindings_test.windows.template_debug.arm64.dll"
+windows.release.arm64 = "res://bin/libvoip_bindings_test.windows.template_release.arm64.dll"
+linux.debug.x86_64 = "res://bin/libvoip_bindings_test.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://bin/libvoip_bindings_test.linux.template_release.x86_64.so"
+linux.debug.arm64 = "res://bin/libvoip_bindings_test.linux.template_debug.arm64.so"
+linux.release.arm64 = "res://bin/libvoip_bindings_test.linux.template_release.arm64.so"
+macos.debug = "res://bin/libvoip_bindings_test.macos.template_debug.universal.dylib"
+macos.release = "res://bin/libvoip_bindings_test.macos.template_release.universal.dylib"

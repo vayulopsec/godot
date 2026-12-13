@@ -1,0 +1,19 @@
+config_version=5
+
+[application]
+
+config/name="VoIP C++ GDExtension Bindings"
+run/main_scene="res://main.tscn"
+
+[audio]
+
+driver/mix_rate=48000
+
+[physics]
+
+2d/physics_engine="Dummy"
+3d/physics_engine="Dummy"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"

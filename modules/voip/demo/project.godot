@@ -1,0 +1,26 @@
+; Engine configuration file.
+; This project requires an engine built with module_voip_enabled=yes.
+
+config_version=5
+
+[application]
+
+config/name="Opus + RNNoise Voice Chat"
+run/main_scene="res://voice_chat.tscn"
+
+[audio]
+
+driver/enable_input=true
+driver/mix_rate=48000
+driver/mix_rate.web=48000
+driver/output_latency=10
+
+[physics]
+
+2d/physics_engine="Dummy"
+3d/physics_engine="Dummy"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
