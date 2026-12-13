@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AudioOpusEncoder" inherits="RefCounted" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../doc/class.xsd">
+	<brief_description>
+		Encodes microphone audio into Opus voice packets with optional RNNoise suppression.
+	</brief_description>
+	<description>
+		Encodes normalized floating-point audio at 48000 Hz into mono Opus packets using the VoIP application mode. Stereo input, such as [method AudioEffectCapture.get_buffer], is downmixed to mono. RNNoise suppression is enabled by default and runs before encoding.
+		Configure [member ProjectSettings.audio/driver/mix_rate] to 48000 when using [AudioEffectCapture]. This class does not resample input. Use a separate encoder for each outgoing audio stream, and access an instance from only one thread at a time.
+		The packets contain raw Opus data without an Ogg container, sequence numbers, or timestamps. Send them through your chosen network transport and use [AudioOpusDecoder] at the receiver. Packet scheduling, a jitter buffer, and microphone permissions are the application's responsibility.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="encode">
+			<return type="PackedByteArray" />
+			<param index="0" name="frames" type="PackedVector2Array" />
+			<description>
+				Encodes exactly [member frame_size] stereo frames at 48000 Hz. Input is downmixed and clamped to the range [code]-1.0[/code] to [code]1.0[/code]; nonfinite samples become silence. Returns an empty array on error.
+				Send packets in sequence, including the small packets returned during DTX. Do not discard packets based only on their byte length.
+			</description>
+		</method>
+		<method name="get_voice_probability" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns RNNoise's speech probability, between [code]0.0[/code] and [code]1.0[/code], for the last 10 ms block. Returns [code]0.0[/code] before processing, after [method reset], or when [member denoise_enabled] is [code]false[/code]. This estimate can be used for a speaking indicator.
+			</description>
+		</method>
+		<method name="reset">
+			<return type="void" />
+			<description>
+				Clears the Opus and RNNoise history while retaining encoder settings. Reset when starting a new independent stream; reset the receiving decoder as well.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="bitrate" type="int" setter="set_bitrate" getter="get_bitrate" default="24000">
+			Target variable bitrate in bits per second, from 500 to 512000. Values around 16000 to 32000 are suitable for mono speech. Packet size is capped by [constant MAX_PACKET_SIZE], which can limit the effective bitrate for long frames.
+		</member>
+		<member name="complexity" type="int" setter="set_complexity" getter="get_complexity" default="5">
+			Encoder complexity from 0 to 10. Higher values use more CPU to improve quality at the selected bitrate.
+		</member>
+		<member name="denoise_enabled" type="bool" setter="set_denoise_enabled" getter="is_denoise_enabled" default="true">
+			Enables the built-in RNNoise model before encoding. RNNoise adds approximately 20 ms of algorithmic delay. Disable this if input has already been processed by [AudioRNNoise]. This does not provide acoustic echo cancellation.
+		</member>
+		<member name="dtx_enabled" type="bool" setter="set_dtx_enabled" getter="is_dtx_enabled" default="false">
+			Enables discontinuous transmission to reduce bandwidth during silence. Continue calling [method encode] at the normal audio cadence.
+		</member>
+		<member name="fec_enabled" type="bool" setter="set_fec_enabled" getter="is_fec_enabled" default="true">
+			Enables in-band forward error correction. Opus may include recovery data for the previous packet according to the bitrate, speech mode, and [member packet_loss_percent]. Recover it with [method AudioOpusDecoder.decode_fec] before decoding the next packet normally. Recovery data is not guaranteed for every packet.
+		</member>
+		<member name="frame_size" type="int" setter="set_frame_size" getter="get_frame_size" default="960">
+			Number of input frames per packet: 480, 960, 1920, or 2880, corresponding to 10, 20, 40, or 60 ms at 48000 Hz. A 20 ms frame is a useful default for voice chat.
+		</member>
+		<member name="packet_loss_percent" type="int" setter="set_packet_loss_percent" getter="get_packet_loss_percent" default="10">
+			Expected network packet loss, from 0 to 100 percent. Opus uses this estimate when allocating redundancy for FEC.
+		</member>
+	</members>
+	<constants>
+		<constant name="SAMPLE_RATE" value="48000">
+			Required input sample rate in Hz.
+		</constant>
+		<constant name="MAX_PACKET_SIZE" value="1275">
+			Maximum encoded packet size in bytes.
+		</constant>
+	</constants>
+</class>

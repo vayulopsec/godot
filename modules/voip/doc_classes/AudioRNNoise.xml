@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AudioRNNoise" inherits="RefCounted" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../doc/class.xsd">
+	<brief_description>
+		Suppresses microphone noise using the built-in RNNoise neural model.
+	</brief_description>
+	<description>
+		Processes normalized floating-point audio at 48000 Hz in blocks of 480 frames (10 ms). Stereo input is downmixed to mono and the result is duplicated into both components of each output [Vector2]. The model is included in the executable.
+		Use this class to obtain denoised PCM without encoding, or use [member AudioOpusEncoder.denoise_enabled] to denoise and encode in one step. Avoid applying both to the same signal. RNNoise adds approximately 20 ms of algorithmic delay and does not provide acoustic echo cancellation.
+		This class does not resample input. Use a separate instance for each microphone stream, and access an instance from only one thread at a time.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_voice_probability" qualifiers="const">
+			<return type="float" />
+			<description>
+				Returns speech probability for the last 10 ms block, between [code]0.0[/code] and [code]1.0[/code]. Returns [code]0.0[/code] before processing or after [method reset].
+			</description>
+		</method>
+		<method name="process">
+			<return type="PackedVector2Array" />
+			<param index="0" name="frames" type="PackedVector2Array" />
+			<description>
+				Processes a nonempty multiple of 480 frames at 48000 Hz and returns the same number of denoised frames. Samples are clamped to [code]-1.0[/code] through [code]1.0[/code], with nonfinite input replaced by silence. Sample scaling for RNNoise is handled internally. Returns an empty array on error.
+			</description>
+		</method>
+		<method name="reset">
+			<return type="void" />
+			<description>
+				Clears filter and neural network history before processing a new stream.
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="SAMPLE_RATE" value="48000">
+			Required input and output sample rate in Hz.
+		</constant>
+		<constant name="FRAME_SIZE" value="480">
+			Number of audio frames in one RNNoise processing block.
+		</constant>
+	</constants>
+</class>

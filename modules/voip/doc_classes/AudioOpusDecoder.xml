@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AudioOpusDecoder" inherits="RefCounted" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../doc/class.xsd">
+	<brief_description>
+		Decodes Opus voice packets with packet loss concealment and forward error correction.
+	</brief_description>
+	<description>
+		Decodes raw Opus packets into mono audio at 48000 Hz. Both components of each returned [Vector2] contain the same sample, ready for [method AudioStreamGeneratorPlayback.push_buffer]. Set [member AudioStreamGenerator.mix_rate] to 48000 and [member AudioStreamGenerator.mix_rate_mode] to [constant AudioStreamGenerator.MIX_RATE_CUSTOM].
+		Use a separate decoder for each remote speaker. Feed packets in audio sequence, using a jitter buffer to reorder and schedule them. Access an instance from only one thread at a time. Decoded audio can exceed the range [code]-1.0[/code] to [code]1.0[/code], as allowed by the Opus floating-point API.
+		This class accepts packets up to [constant MAX_PACKET_SIZE] bytes and 120 ms of audio. It does not parse Ogg Opus files or transport headers.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="decode">
+			<return type="PackedVector2Array" />
+			<param index="0" name="packet" type="PackedByteArray" />
+			<description>
+				Decodes one packet using the duration stored in it. Returns an empty array for an invalid or oversized packet, or a decoding error.
+			</description>
+		</method>
+		<method name="decode_fec">
+			<return type="PackedVector2Array" />
+			<param index="0" name="next_packet" type="PackedByteArray" />
+			<param index="1" name="frame_size" type="int" default="960" />
+			<description>
+				Recovers the missing audio immediately before [param next_packet] using in-band FEC. [param frame_size] must match the missing audio duration in frames at 48000 Hz, as for [method decode_missing]. Falls back to packet loss concealment when the packet contains no applicable FEC.
+				Call this at the missing packet's playout time, then call [method decode] with the same [param next_packet] for its own playout time. Do not decode the next packet normally before recovering the missing audio. Returns an empty array on error.
+			</description>
+		</method>
+		<method name="decode_missing">
+			<return type="PackedVector2Array" />
+			<param index="0" name="frame_size" type="int" default="960" />
+			<description>
+				Generates replacement audio for a missing packet using Opus packet loss concealment (PLC). [param frame_size] must match the missing duration and be a positive multiple of 120, up to 5760. The default is 20 ms. Call once for each missing interval to keep decoder history in sequence. Returns an empty array on error.
+			</description>
+		</method>
+		<method name="get_packet_frame_count" qualifiers="static">
+			<return type="int" />
+			<param index="0" name="packet" type="PackedByteArray" />
+			<description>
+				Returns the packet duration as a count of audio frames at 48000 Hz, or [code]0[/code] for a malformed, empty, or oversized packet. This validates packet framing without decoding the compressed audio payload or changing decoder state.
+			</description>
+		</method>
+		<method name="reset">
+			<return type="void" />
+			<description>
+				Clears decoder history. Use when a remote speaker starts a new independent encoder stream.
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="SAMPLE_RATE" value="48000">
+			Output sample rate in Hz.
+		</constant>
+		<constant name="MAX_PACKET_SIZE" value="1275">
+			Maximum accepted packet size in bytes.
+		</constant>
+		<constant name="MAX_FRAME_SIZE" value="5760">
+			Maximum decoded frame count, corresponding to 120 ms.
+		</constant>
+	</constants>
+</class>
